@@ -1,0 +1,647 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#03070b">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}[hidden]{display:none!important}img{max-width:100%}</style>
+</head>
+<body>
+<title>RISE Objection Coach</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Instrument+Serif:ital@1&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* Layout: one phone-width column on a sunrise sky; input card, then three numbered answer cards; tab bar pinned to the bottom. */
+:root{
+  color-scheme:dark;
+  --sky:#03070b; --sky2:#081826; --horizon:#1d3a4a;
+  --ink:#f4f8f9; --mut:rgba(228,240,243,.68); --dim:rgba(228,240,243,.42);
+  --teal:#46d9d2; --gold:#ffc46b; --ember:#ff8a5b; --brand:#33707f;
+  --glass:rgba(255,255,255,.055); --glass2:rgba(255,255,255,.09); --line:rgba(255,255,255,.12); --line2:rgba(255,255,255,.2);
+  --warn:#ff9c8a;
+  --sans:"Inter","SF Pro Display",-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;
+  --serif:"Instrument Serif","New York",Georgia,serif;
+  --mono:"JetBrains Mono","SF Mono",ui-monospace,Menlo,monospace;
+  --ease:cubic-bezier(.16,1,.3,1);
+  --r:18px;
+}
+*{box-sizing:border-box}
+html{background:var(--sky)}
+body{
+  margin:0;min-height:100%;color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+  background:
+    radial-gradient(120% 60% at 50% 108%, rgba(255,196,107,.30), rgba(255,138,91,.10) 38%, transparent 62%),
+    radial-gradient(90% 50% at 50% 100%, rgba(70,217,210,.16), transparent 70%),
+    linear-gradient(180deg, var(--sky) 0%, var(--sky2) 55%, var(--horizon) 100%);
+  background-attachment:fixed;
+  padding-left:max(16px, env(safe-area-inset-left, 0px));
+  padding-right:max(16px, env(safe-area-inset-right, 0px));
+  padding-block:0;
+}
+.motes{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.motes i{position:absolute;width:2px;height:2px;border-radius:50%;background:rgba(255,236,200,.55);animation:rise 14s linear infinite;opacity:0}
+@keyframes rise{0%{transform:translateY(0);opacity:0}15%{opacity:.8}100%{transform:translateY(-70vh);opacity:0}}
+main{position:relative;z-index:1;max-width:560px;margin:0 auto;padding-block:28px calc(110px + env(safe-area-inset-bottom, 0px));display:flex;flex-direction:column;gap:20px}
+
+/* Header */
+.brand{display:flex;align-items:center;gap:10px;font-family:var(--mono);font-size:11px;letter-spacing:.32em;text-transform:uppercase;color:var(--teal)}
+.sun{width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 50% 60%, #fff3d6, var(--gold) 45%, var(--ember) 100%);box-shadow:0 0 18px rgba(255,196,107,.7)}
+h1{font-size:clamp(34px,9vw,46px);line-height:1.02;letter-spacing:-.035em;font-weight:700;margin:10px 0 0;text-wrap:balance}
+h1 em{font-family:var(--serif);font-weight:400;font-style:italic;letter-spacing:-.01em;background:linear-gradient(90deg,var(--teal),var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent;padding-right:.06em}
+.sub{color:var(--mut);margin:10px 0 0;font-size:15.5px;max-width:40ch}
+
+/* Glass card */
+.card{background:var(--glass);border:1px solid var(--line);border-radius:var(--r);backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%);box-shadow:0 20px 50px -20px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.06)}
+.input{padding:14px;display:flex;flex-direction:column;gap:12px}
+
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:rgba(0,0,0,.28);border:1px solid var(--line);border-radius:12px;padding:4px}
+.seg button{appearance:none;border:0;background:transparent;color:var(--mut);font:600 13px/1.15 var(--sans);padding:10px 4px;border-radius:9px;cursor:pointer;transition:background .25s var(--ease),color .25s}
+.seg button[aria-pressed="true"]{background:var(--glass2);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line2)}
+.label{font-family:var(--mono);font-size:10.5px;letter-spacing:.24em;text-transform:uppercase;color:var(--dim)}
+
+textarea{width:100%;min-height:120px;resize:vertical;background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:12px;color:var(--ink);font:16px/1.45 var(--sans);padding:12px 14px;outline:none;transition:border-color .2s}
+textarea::placeholder{color:var(--dim)}
+textarea:focus{border-color:rgba(70,217,210,.55)}
+
+.drop{display:flex;align-items:center;gap:12px;border:1px dashed var(--line2);border-radius:12px;padding:12px 14px;cursor:pointer;color:var(--mut);font-size:14px;background:rgba(0,0,0,.15);transition:border-color .2s,background .2s}
+.drop:hover,.drop.over{border-color:var(--teal);background:rgba(70,217,210,.07)}
+.drop svg{flex:none;color:var(--teal)}
+.drop b{color:var(--ink);font-weight:600}
+.drop small{display:block;color:var(--dim);font-size:12.5px}
+.thumbs{display:flex;gap:8px;flex-wrap:wrap}
+.thumb{position:relative;width:64px;height:84px;border-radius:10px;overflow:hidden;border:1px solid var(--line2)}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.thumb button{position:absolute;top:3px;right:3px;width:22px;height:22px;border-radius:50%;border:0;background:rgba(0,0,0,.7);color:#fff;font-size:14px;line-height:22px;cursor:pointer;padding:0}
+
+.go{appearance:none;border:0;border-radius:14px;padding:15px 18px;font:700 16px/1 var(--sans);letter-spacing:-.01em;color:#06121a;cursor:pointer;
+  background:linear-gradient(100deg,var(--teal),#9fe3c0 45%,var(--gold));box-shadow:0 10px 30px -10px rgba(255,196,107,.6);transition:transform .2s var(--ease),filter .2s;display:flex;align-items:center;justify-content:center;gap:10px}
+.go:active{transform:scale(.98)}
+.go[disabled]{filter:grayscale(.6) brightness(.7);cursor:default}
+.mode{font-size:12.5px;color:var(--dim);text-align:center;margin:-2px 0 0}
+.mode b{color:var(--mut);font-weight:600}
+.flash{color:var(--warn);font-size:13.5px;text-align:center;margin:0}
+
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none;margin:0 calc(-1 * max(16px, env(safe-area-inset-left, 0px)));padding-inline:max(16px, env(safe-area-inset-left, 0px))}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;appearance:none;border:1px solid var(--line);background:var(--glass);color:var(--mut);border-radius:999px;padding:8px 13px;font:500 13.5px/1 var(--sans);cursor:pointer;white-space:nowrap}
+.chip:hover{color:var(--ink);border-color:var(--line2)}
+
+/* Results */
+.results{display:flex;flex-direction:column;gap:12px}
+.rhead{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;padding:5px 9px;border-radius:999px;border:1px solid var(--line2);color:var(--gold)}
+.read{padding:14px 16px;display:grid;gap:10px}
+.read .row{display:grid;gap:2px}
+.read .val{font-size:15.5px}
+.read .said{font-family:var(--serif);font-style:italic;font-size:22px;line-height:1.2;color:var(--ink)}
+.ans{padding:16px;display:grid;gap:10px;animation:up .5s var(--ease) both}
+@keyframes up{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.ans .top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.step{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:11px;letter-spacing:.18em;text-transform:uppercase}
+.step .n{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:11px;letter-spacing:0;color:#06121a;font-weight:700}
+.s1 .n{background:var(--teal)} .s1{color:var(--teal)}
+.s2 .n{background:#a9e6b8} .s2{color:#a9e6b8}
+.s3 .n{background:var(--gold)} .s3{color:var(--gold)}
+.say{font-size:18.5px;line-height:1.42;font-weight:500;letter-spacing:-.01em;margin:0;user-select:text;-webkit-user-select:text}
+.why{font-size:13.5px;color:var(--mut);margin:0}
+.copy{appearance:none;border:1px solid var(--line2);background:transparent;color:var(--ink);border-radius:999px;padding:7px 12px;font:600 12.5px/1 var(--sans);cursor:pointer;display:flex;align-items:center;gap:6px;flex:none}
+.copy.done{border-color:var(--teal);color:var(--teal)}
+.tips{padding:14px 16px;display:grid;gap:10px;border-color:rgba(255,196,107,.25)}
+.tips p{margin:0;font-size:14.5px}
+.tips .k{color:var(--gold);font-family:var(--mono);font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;display:block;margin-bottom:2px}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.ghost{appearance:none;border:1px solid var(--line2);background:var(--glass);color:var(--ink);border-radius:12px;padding:12px 14px;font:600 14px/1 var(--sans);cursor:pointer;flex:1 1 140px}
+.skel{height:92px;border-radius:var(--r);background:linear-gradient(90deg,var(--glass) 0%,rgba(255,255,255,.11) 50%,var(--glass) 100%);background-size:200% 100%;animation:sh 1.4s linear infinite;border:1px solid var(--line)}
+@keyframes sh{to{background-position:-200% 0}}
+.thinking{display:flex;align-items:center;justify-content:space-between;gap:10px;color:var(--mut);font-size:14px}
+.dots i{display:inline-block;width:6px;height:6px;margin-right:4px;border-radius:50%;background:var(--teal);animation:bl 1s infinite}
+.dots i:nth-child(2){animation-delay:.15s;background:#a9e6b8}.dots i:nth-child(3){animation-delay:.3s;background:var(--gold)}
+@keyframes bl{50%{opacity:.25;transform:translateY(-2px)}}
+
+/* History */
+.hist{display:flex;flex-direction:column;gap:10px}
+.hitem{padding:13px 15px;display:grid;gap:4px;cursor:pointer;text-align:left;color:var(--ink);font:inherit;width:100%}
+.hitem:hover{border-color:var(--line2)}
+.hitem .q{font-weight:600;font-size:15px;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.hitem .m{font-size:12.5px;color:var(--dim)}
+.empty{color:var(--mut);text-align:center;padding:30px 10px}
+
+/* Tab bar */
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;justify-content:center;
+  padding:10px max(16px, env(safe-area-inset-right, 0px)) calc(10px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+  background:linear-gradient(180deg,transparent,rgba(3,7,11,.85) 40%)}
+nav.tabs .wrap{display:grid;grid-template-columns:1fr 1fr;gap:4px;width:100%;max-width:560px;padding:5px;border-radius:16px;background:rgba(10,20,28,.78);border:1px solid var(--line);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+nav.tabs button{appearance:none;border:0;background:transparent;color:var(--mut);font:600 14px/1 var(--sans);padding:13px;border-radius:12px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
+nav.tabs button[aria-selected="true"]{background:linear-gradient(100deg,rgba(70,217,210,.22),rgba(255,196,107,.22));color:var(--ink);box-shadow:inset 0 0 0 1px var(--line2)}
+
+button:focus-visible,textarea:focus-visible,.drop:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.foot{color:var(--dim);font-size:12px;text-align:center;font-family:var(--mono);letter-spacing:.16em;text-transform:uppercase}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+<div class="motes" aria-hidden="true" id="motes"></div>
+
+<main>
+  <section id="view-coach" style="display:flex;flex-direction:column;gap:20px">
+    <header>
+      <div class="brand"><span class="sun"></span>Team RISE</div>
+      <h1>Turn the no into a <em>question.</em></h1>
+      <p class="sub">Type what they said or drop a screenshot. Get three open questions that keep them talking.</p>
+    </header>
+
+    <form class="card input" id="form" autocomplete="off">
+      <div>
+        <div class="label" style="margin-bottom:6px">Who are you talking to?</div>
+        <div class="seg" role="group" aria-label="Who are you talking to">
+          <button type="button" data-s="partner" aria-pressed="true">Business partner</button>
+          <button type="button" data-s="client" aria-pressed="false">Client</button>
+          <button type="button" data-s="other" aria-pressed="false">Anyone</button>
+        </div>
+      </div>
+      <textarea id="said" placeholder="What did they say? Paste the line or the whole thread. Add context if you have it: met at pickleball, 2 kids, hates his commute."></textarea>
+      <div class="thumbs" id="thumbs" hidden></div>
+      <div class="drop" id="drop" role="button" tabindex="0" aria-label="Add a screenshot">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.6"/><path d="M21 15l-5-5L5 21"/></svg>
+        <div><b>Add a screenshot</b><small>Text, DM, or email thread. Tap to pick from photos.</small></div>
+      </div>
+      <input type="file" id="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple hidden>
+      <p class="flash" id="flash" hidden></p>
+      <button class="go" id="go" type="submit">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v3M5.6 5.6l2.1 2.1M3 12h3M18 12h3M16.3 7.7l2.1-2.1M7 17a5 5 0 0 1 10 0"/><path d="M3 21h18"/></svg>
+        Coach me
+      </button>
+      <p class="mode" id="mode">Connecting to the coach...</p>
+    </form>
+
+    <div>
+      <div class="label" style="margin-bottom:8px">Or tap a common one</div>
+      <div class="chips" id="chips"></div>
+    </div>
+
+    <section class="results" id="results" aria-live="polite"></section>
+    <p class="foot">NEPQ order · Voss voice · Good Words only</p>
+  </section>
+
+  <section id="view-history" hidden>
+    <header style="margin-bottom:16px">
+      <div class="brand"><span class="sun"></span>Team RISE</div>
+      <h1 style="font-size:34px">Your <em>history</em></h1>
+      <p class="sub">Saved on this phone only. Tap one to see the questions again.</p>
+    </header>
+    <div class="hist" id="hist"></div>
+  </section>
+</main>
+
+<nav class="tabs" role="tablist" aria-label="Views">
+  <div class="wrap">
+    <button role="tab" id="tab-coach" aria-selected="true">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Coach</button>
+    <button role="tab" id="tab-history" aria-selected="false">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg>History</button>
+  </div>
+</nav>
+
+<script>
+(() => {
+"use strict";
+const $ = s => document.querySelector(s);
+const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
+
+/* ---------- Team RISE objection bank (used for examples and when live coaching is off) ---------- */
+const BANK = [
+  { id:"spouse", chip:"Talk to my spouse", keys:["wife","husband","spouse","talk to my","run it by","my partner","significant other","fiance"],
+    said:"I need to talk to my spouse first.", really:"I don't decide money things alone, or I'm not sold yet and this is a safe exit.",
+    r:["Makes total sense. When you bring it up with them, what do you think they'll say?",
+       "It sounds like you two make the big calls together. What part of this do you think will matter most to them?",
+       "What if all three of us got together so they hear it firsthand? What's better for you two, Tuesday at 7 or Thursday at 7?"],
+    w:["Their answer tells you if it's the spouse or them.","Respects the marriage and finds what the spouse cares about.","Moves the decision into a room you can be in."],
+    avoid:"Don't say \"Just get them on board.\" You'll sound like you're going around the spouse.", tone:"Warm and slow. You're on their side, not racing a clock." },
+  { id:"think", chip:"I need to think about it", keys:["think about it","think it over","sleep on it","mull","let me think","need time"],
+    said:"I need to think about it.", really:"I'm not convinced yet, or I'm not comfortable saying no to you.",
+    r:["Of course. When you say think about it, what's the main piece you want to think through?",
+       "It sounds like something still isn't sitting right. What would need to be true for this to be a clear yes or a clear no?",
+       "Suppose you had the answer to that piece today. What would you want to happen next?"],
+    w:["Turns a fog into one named concern.","Gives them permission to say no, which gets the truth.","Lets them walk themselves to the next step."],
+    avoid:"Don't say \"What's there to think about?\" It reads as pressure.", tone:"Relaxed. Smile while you say it." },
+  { id:"busy", chip:"I'm too busy", keys:["busy","no time","don't have time","dont have time","schedule","swamped","slammed","crazy right now"],
+    said:"I'm too busy right now.", really:"I don't see how this fits into my life.",
+    r:["I hear you. What does a normal week look like for you right now?",
+       "It sounds like your plate is full and you're protecting your time. If things changed, what would you want more time for?",
+       "What if this could be built around your schedule instead of on top of it? How would that change things for you?"],
+    w:["Gets the real picture of their week.","Labels the feeling, then finds the dream behind it.","Offers a new view without defending."],
+    avoid:"Don't say \"It only takes a few hours a week.\" That's defending.", tone:"Calm and curious. Match their pace." },
+  { id:"mlm", chip:"Is this an MLM?", keys:["mlm","pyramid","scheme","scam","network marketing","multi level","multi-level","legit"],
+    said:"Is this one of those MLM things?", really:"Is this legit, and will people judge me for it?",
+    r:["Fair question. What's been your experience with things like that before?",
+       "It sounds like you've seen people get burned. What would you need to see to feel confident this is different?",
+       "Suppose you could look under the hood yourself and decide on facts, not rumors. How would you want to do that?"],
+    w:["Their story tells you what they're really afraid of.","Drags the fear into daylight so it loses power.","Hands them control of the proof."],
+    avoid:"Don't snap back \"It's not an MLM!\" Denying it gives it power.", tone:"Playful and unbothered. If you flinch, they'll believe the rumor." },
+  { id:"advisor", chip:"I have an advisor", keys:["advisor","adviser","financial guy","planner","broker","already have someone","edward jones","my guy"],
+    said:"I already have a financial advisor.", really:"I don't want to be sold or forced to switch.",
+    r:["That's great you have someone. How did you two meet, and what has that been like?",
+       "It sounds like you value having someone in your corner. What's one thing you wish they did more of?",
+       "What would a second set of eyes on your picture be worth to you, even if it just confirms you're on track?"],
+    w:["Shows respect and gets their story.","Finds the gap without knocking the advisor.","Low risk for them, so it's easy to say yes."],
+    avoid:"Don't knock their advisor. You'll lose the room.", tone:"Respectful and light." },
+  { id:"money", chip:"I can't afford it", keys:["afford","money","broke","budget","expensive","tight","can't pay","cant pay","too much","cost"],
+    said:"I can't afford it right now.", really:"I'm not sure this is worth it to me yet.",
+    r:["Totally get it. When you say money's tight, what's taking up most of it right now?",
+       "It sounds like you're being careful, and that's smart. If money weren't part of it, how would you feel about this?",
+       "How do you think you could make room for it, so you can get what you told me you want for your family?"],
+    w:["Finds where the money is really going.","Separates the money from the desire.","Puts the solution in their hands, tied to their own goal."],
+    avoid:"Don't lower the amount or offer a deal. That says the value was never real.", tone:"Late-night radio voice. Slow and calm." },
+  { id:"notint", chip:"Not interested", keys:["not interested","no thanks","no thank you","pass","not for me","i'm good","im good"],
+    said:"I'm not interested.", really:"I don't see what's in it for me yet.",
+    r:["No problem at all. So I understand, what made it feel like a pass?",
+       "It sounds like something about this doesn't fit where you are right now. What part feels the furthest off?",
+       "If you could change one thing about your money picture in the next year, what would it be?"],
+    w:["A no is the start. Find out what it means.","Names the gap and lets them point at it.","Shifts from the offer to what they want."],
+    avoid:"Don't argue or re-pitch. Hear the no calmly.", tone:"Easygoing. Zero need in your voice." },
+  { id:"family", chip:"Selling to friends?", keys:["friends","family","selling","sell to","pester","bother people","my friends"],
+    said:"So I'd have to sell to my friends and family?", really:"I don't want to damage my relationships.",
+    r:["Good question. What's your picture of how this works with people you know?",
+       "It sounds like your relationships matter more to you than any paycheck. What would it look like to do this in a way that made them stronger?",
+       "What if you never had to pressure anyone, and only helped the people who asked? How would that sit with you?"],
+    w:["Finds the picture in their head first.","Honors what they value most.","Gives a new frame they can say yes to."],
+    avoid:"Don't promise they'll never talk to family. Be straight with them.", tone:"Warm. This is about people, not numbers." },
+  { id:"network", chip:"I don't know enough people", keys:["don't know enough","dont know enough","no network","don't know anyone","dont know anyone","introvert","not many friends"],
+    said:"I don't know enough people.", really:"I'm not sure I could do this.",
+    r:["When you say you don't know enough people, what does that look like for you?",
+       "It sounds like you're worried you'd run out of people fast. What has held you back from things like this before?",
+       "Suppose there were a system for meeting new people without a big network. How would that change how you see this?"],
+    w:["Gets the real size of the fear.","Labels the worry so they don't have to hide it.","Opens a door without overselling."],
+    avoid:"Don't say \"Everyone knows 200 people.\" That argues with them.", tone:"Encouraging, not cheerleading." },
+  { id:"bad", chip:"I heard bad things", keys:["heard bad","bad things","reviews","reddit","someone told me","heard about wfg","heard some","bad reviews"],
+    said:"I've heard bad things about WFG.", really:"Can I trust this?",
+    r:["Tell me more. What did you hear, and where did it come from?",
+       "It sounds like someone you trust had a rough time. What would it take for you to feel confident it's the real deal?",
+       "How do you usually decide between what you hear and what you find out yourself?"],
+    w:["Gets the actual rumor, not a guess.","Neutralizes the negative before anything else.","Lets them choose facts over rumor."],
+    avoid:"Don't defend the company with stats. Defending starts a debate.", tone:"Unbothered and curious." },
+  { id:"job", chip:"I already have a job", keys:["have a job","my job","career","love my job","happy where","already work","full time","full-time"],
+    said:"I already have a job I like.", really:"Why risk what I've got?",
+    r:["That's awesome. What do you like most about it?",
+       "It sounds like you've built something solid. If you could change one thing about it, what would it be?",
+       "Where do you see yourself with it twenty years from now?"],
+    w:["Lets them brag first. People open up after.","Finds the gap they'd never volunteer.","Puts the long view in their own words."],
+    avoid:"Don't make them wrong for liking their job.", tone:"Genuinely happy for them." },
+  { id:"info", chip:"Just send me info", keys:["send me info","send me some","email me","send me something","send it over","brochure","website","link"],
+    said:"Just send me some info.", really:"A polite way out of the conversation.",
+    r:["Happy to. So I send the right thing, what part are you most curious about?",
+       "It sounds like you'd rather look at it on your own time. What would you need to see to know it's worth a closer look?",
+       "What if we did 15 minutes together so you get answers to your questions, not a brochure? What's better for you, tomorrow at noon or Thursday at 7?"],
+    w:["Finds out if there's real interest.","Respects their pace and finds the bar.","Trades a brochure for a real chat."],
+    avoid:"Don't just send a link and wait. The thread dies there.", tone:"Helpful, never needy." },
+  { id:"later", chip:"Call me later", keys:["later","next month","after the holidays","not now","bad time","timing","next year","after christmas","reach out in"],
+    said:"Reach out after the holidays.", really:"It's not a priority yet.",
+    r:["No problem. What's going on between now and then?",
+       "It sounds like a lot is on your plate right now. What would make the timing feel right?",
+       "What happens if things look exactly the same a year from now?"],
+    w:["Finds the real reason for the delay.","Lets them define the right time.","Makes waiting feel like a cost."],
+    avoid:"Don't say \"I'll just check in later.\" Set the next step now.", tone:"Calm, low pressure." },
+  { id:"work", chip:"Covered through work", keys:["through work","through my job","employer","group plan","covered","benefits"],
+    said:"I'm already covered through work.", really:"I think I'm fine and don't need anything.",
+    r:["Good you have something. How much do you know about what it actually does for your family?",
+       "It sounds like you feel taken care of. What happens to that if you change jobs?",
+       "How would you want to find out if there's a gap before it matters?"],
+    w:["Most people have never read it. Let them notice.","Raises the risk without scaring them.","Lets them ask for the review."],
+    avoid:"Don't say \"Work plans are never enough.\" Let them discover it.", tone:"Curious, like you're helping them check." }
+];
+const MOVES = ["Clarify","Label","Diffuse"];
+
+function matchBank(text){
+  const t = " " + text.toLowerCase().replace(/[’']/g,"'") + " ";
+  let best = null, score = 0;
+  for (const b of BANK){
+    let s = 0; for (const k of b.keys) if (t.includes(k)) s += k.length;
+    if (s > score){ score = s; best = b; }
+  }
+  return best;
+}
+function mirrorWords(text){
+  const line = text.split(/\n/).map(s => s.trim()).filter(Boolean).pop() || text;
+  const clean = line.replace(/^[^:]{1,20}:\s*/,"").replace(/[.!?]+$/,"");
+  const words = clean.split(/\s+/);
+  return words.slice(-Math.min(4, words.length)).join(" ");
+}
+function fromBank(b){
+  return { said:b.said, really:b.really, responses:b.r.map((say,i)=>({move:MOVES[i], say, why:b.w[i]})), avoid:b.avoid, tone:b.tone };
+}
+function genericFor(text){
+  const m = mirrorWords(text);
+  return { said: text.length > 90 ? text.slice(0,90) + "..." : text, really:"Something isn't sitting right yet. Find out what before you answer it.",
+    responses:[
+      {move:"Clarify", say:`When you say "${m}," what do you mean by that?`, why:"Their words, back to them. They'll explain the real concern."},
+      {move:"Label", say:"It sounds like something about this doesn't feel right yet. What part feels off?", why:"Names the feeling so it loses its charge."},
+      {move:"Diffuse", say:"Suppose that piece weren't in the way. What would you want to happen next?", why:"Lets them picture the other side on their own."}],
+    avoid:"Don't answer it head-on. Ask first.", tone:"Slow down and smile while you say it." };
+}
+
+/* ---------- State ---------- */
+let sample = null, imgOK = true, maxImgs = 3;
+let scenario = "partner", images = [], ctl = null, lastRun = null;
+const SCEN = { partner:"Business partner", client:"Client", other:"Anyone" };
+
+const ready = (async () => {
+  await Promise.resolve(); /* let the rest of the script set up first */
+  try { sample = window.claude && window.claude.use ? await window.claude.use("sample") : null; } catch { sample = null; }
+  if (sample){
+    try { const lim = await sample.limits(); imgOK = !!lim.images; if (lim.images) maxImgs = Math.max(1, lim.images.maxCount || 1); }
+    catch { imgOK = false; }
+  } else imgOK = false;
+  setMode();
+})();
+
+function setMode(){
+  const m = $("#mode"); m.textContent = "";
+  if (sample){ m.append("Live coach is on. "); const b = el("b", null, "Your first tap asks to allow Claude."); m.append(b); }
+  else { m.append(el("b", null, "Library mode. ")); m.append("Live coaching is off here, so answers come from the Team RISE bank."); }
+  $("#drop").hidden = !imgOK; if (!imgOK){ images = []; drawThumbs(); }
+}
+
+/* ---------- Scenario ---------- */
+document.querySelectorAll(".seg button").forEach(b => b.addEventListener("click", () => {
+  scenario = b.dataset.s;
+  document.querySelectorAll(".seg button").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+  try { localStorage.setItem("ro_scen", scenario); } catch {}
+}));
+try { const s = localStorage.getItem("ro_scen"); if (s && SCEN[s]) document.querySelector(`.seg button[data-s="${s}"]`).click(); } catch {}
+
+/* ---------- Images ---------- */
+const drop = $("#drop"), file = $("#file");
+drop.addEventListener("click", () => file.click());
+drop.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " "){ e.preventDefault(); file.click(); } });
+file.addEventListener("change", () => { addImages([...file.files]); file.value = ""; });
+["dragenter","dragover"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add("over"); }));
+["dragleave","drop"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove("over"); }));
+drop.addEventListener("drop", e => addImages([...(e.dataTransfer?.files || [])]));
+document.addEventListener("paste", e => {
+  const fs = [...(e.clipboardData?.files || [])].filter(f => f.type.startsWith("image/"));
+  if (fs.length && imgOK){ e.preventDefault(); addImages(fs); }
+});
+function addImages(fs){
+  fs = fs.filter(f => /^image\/(png|jpeg|webp|gif)$/.test(f.type));
+  if (!fs.length) return;
+  if (!imgOK){ flash("Screenshots need the live coach. Type what they said instead."); return; }
+  images = images.concat(fs).slice(0, maxImgs);
+  drawThumbs();
+}
+function drawThumbs(){
+  const t = $("#thumbs"); t.textContent = "";
+  images.forEach((f, i) => {
+    const d = el("div","thumb"), img = el("img"); img.alt = "Screenshot " + (i+1);
+    const url = URL.createObjectURL(f); img.src = url; img.onload = () => URL.revokeObjectURL(url);
+    const x = el("button", null, "×"); x.type = "button"; x.setAttribute("aria-label","Remove screenshot");
+    x.onclick = () => { images.splice(i,1); drawThumbs(); };
+    d.append(img, x); t.append(d);
+  });
+  t.hidden = !images.length;
+  const b = drop.querySelector("b"); if (b) b.textContent = images.length ? `Add another (${images.length}/${maxImgs})` : "Add a screenshot";
+}
+
+/* ---------- Chips ---------- */
+const chips = $("#chips");
+BANK.forEach(b => { const c = el("button","chip",b.chip); c.type = "button"; c.onclick = () => { $("#said").value = b.said; images = []; drawThumbs(); go(); }; chips.append(c); });
+
+/* ---------- Prompt ---------- */
+function buildPrompt(text, scen, nImg, avoidLines){
+  const who = {
+    partner:"WHO: a possible BUSINESS PARTNER looking at the Team RISE business opportunity (financial services platform, WFG). Use Team RISE good words.",
+    client:"WHO: a possible CLIENT looking at a financial plan or savings program with a Team RISE financial professional. Use Team RISE good words.",
+    other:"WHO: anyone, in any situation (spouse, parent, friend, coworker, landlord, a purchase, a team member). Same psychology. Skip business words unless the conversation is about business."
+  }[scen];
+  return [
+`You are the Team RISE Objection Coach. A Team RISE professional got an objection, stall or pushback. You hand them exactly 3 responses they can say or text next. Every response ends with ONE open-ended question (starts with What or How, or a "Suppose..." / "What if..." question). They never argue, explain, defend, or pitch. The goal is to get the other person talking until they solve their own concern.`,
+"",
+"METHOD (do the 3 moves in this order):",
+`1. Clarify (NEPQ, Jeremy Miner): find out what they really mean. Mirror their exact words back. Patterns: "When you say [their words], what do you mean by that?", "What has you feeling that way?", "Tell me more about that." Short, soft, curious.`,
+`2. Label (Chris Voss): name the emotion or the barrier out loud, then ask a calibrated How/What question. Labels start with "It sounds like", "It seems like" or "It looks like". Never start a label with "I". Neutralize the negative before anything positive.`,
+`3. Diffuse (NEPQ): help them picture it resolved, in their own terms. Patterns: "Suppose you could...", "What if there were a way to...", "How do you think you could resolve that so you can [what they said they want]?" Tie back to anything they want that appears in the conversation. For booking, use an A or B choice ("What's better for you, Tuesday at 7 or Thursday at 7?"), never "When are you free?"`,
+"",
+"VOICE RULES:",
+"- Sound like a real, warm person, not a salesperson. Positive and playful by default. Use contractions.",
+"- Match the channel. If it's a text or DM, write it like a text: 1 to 2 short sentences, under 30 words. Spoken lines can be up to 40 words.",
+"- Use names and specifics from the conversation when you can see them.",
+"- Never ask \"Why\" (it sounds like an accusation). Never ask a yes/no question as the main question. Never say \"just checking in\" or \"touching base\".",
+"- Never use em dashes or en dashes. Use commas or periods.",
+"- No income claims, no guarantees, no promised returns, no specific numbers they did not give you.",
+"- Spouse or partner objections: ask what they think the spouse will say, then offer to get together with both of them (A or B time).",
+"- If the message is not really an objection, coach the best 3 questions to keep the conversation moving toward a get-together.",
+"",
+"TEAM RISE GOOD WORDS (always): business partner, teammate, platform, opportunity, community, professional network, entrepreneur, business, get together, chat, visit, mentor, coach, trainer, get started, come on board, our team, we, professional, compensation, income that doesn't stop when you stop, challenge, peace of mind, financial stability, helping families, personal introductions, financial industry, own, invest, contribute, savings program, financial plan, financial tool, contribution, investment, amount, authorize, approve, moving forward, recommend, \"Would you be open to...\", \"How about we...\".",
+"BAD WORDS (never use): recruit, join, side hustle, job, part-time gig, appointment, presentation, pitch, meeting, upline, boss, manager, SMD, downline, my team, agent, commission, points, extra income, side income, make more money, problem, issue, financial freedom, closing, sales, sell, \"send me a referral\", insurance license, insurance industry, buy, purchase, pay, policy, contract, product, life insurance, annuity, premium, cost, price, payment, fee, signature, sign, commit, commitment, the company, \"you should\", \"when are you free\".",
+"",
+who,
+avoidLines && avoidLines.length ? "\nThey already have these lines. Write 3 NEW ones with different wording and angles:\n- " + avoidLines.join("\n- ") : "",
+"",
+nImg ? `SCREENSHOT${nImg>1?"S":""}: ${nImg} attached image${nImg>1?"s":""} of the conversation. The Team RISE professional is usually the sender on the right (blue or green bubbles); the other person is usually on the left (gray bubbles). Read it in order and find the latest objection or stall from the other person.` : "",
+text ? "WHAT THEY SAID / CONTEXT:\n\"\"\"\n" + text.slice(0, 6000) + "\n\"\"\"" : "",
+"",
+"OUTPUT: exactly 5 lines. Each line is one JSON object. No other text, no code fences, no blank lines.",
+'{"t":"read","said":"<their objection, in their words, under 14 words>","really":"<what they are really asking or afraid of, under 16 words>"}',
+'{"t":"r","move":"Clarify","say":"<exact words to say or text>","why":"<why it works, under 14 words>"}',
+'{"t":"r","move":"Label","say":"...","why":"..."}',
+'{"t":"r","move":"Diffuse","say":"...","why":"..."}',
+'{"t":"tip","avoid":"<the one thing NOT to say here, under 18 words>","tone":"<how to say it: voice, pace, under 14 words>"}'
+  ].filter(s => s !== "").join("\n");
+}
+
+/* ---------- Parse streamed JSON lines ---------- */
+function parseLines(raw){
+  const out = { said:"", really:"", responses:[], avoid:"", tone:"" };
+  const objs = [];
+  for (let line of raw.split("\n")){
+    line = line.trim().replace(/^```(json)?/,"").replace(/```$/,"").replace(/,$/,"");
+    if (!line.startsWith("{") || !line.endsWith("}")) continue;
+    try { objs.push(JSON.parse(line)); } catch {}
+  }
+  for (const o of objs){
+    if (!o || typeof o !== "object") continue;
+    if (o.t === "read"){ out.said = String(o.said || ""); out.really = String(o.really || ""); }
+    else if (o.t === "r" && o.say && out.responses.length < 3){ out.responses.push({ move:String(o.move || MOVES[out.responses.length]), say:String(o.say), why:String(o.why || "") }); }
+    else if (o.t === "tip"){ out.avoid = String(o.avoid || ""); out.tone = String(o.tone || ""); }
+  }
+  return out;
+}
+const noDash = s => s.replace(/\s*[—–]\s*/g, ", ");
+
+/* ---------- Render ---------- */
+const results = $("#results");
+function render(data, opts = {}){
+  results.textContent = "";
+  const head = el("div","rhead");
+  head.append(el("div","label", opts.label || "Your three questions"));
+  if (opts.tag) head.append(el("span","tag", opts.tag));
+  results.append(head);
+
+  if (data.said || data.really){
+    const r = el("div","card read");
+    if (data.said){ const row = el("div","row"); row.append(el("div","label","They said"), el("div","val said", "“" + noDash(data.said) + "”")); r.append(row); }
+    if (data.really){ const row = el("div","row"); row.append(el("div","label","What they're really asking"), el("div","val", noDash(data.really))); r.append(row); }
+    results.append(r);
+  }
+  data.responses.forEach((x, i) => results.append(answerCard(x, i)));
+  if (opts.streaming && data.responses.length < 3){
+    const th = el("div","thinking"); const d = el("span","dots"); d.append(el("i"),el("i"),el("i"));
+    const left = el("span"); left.append(d, document.createTextNode(data.responses.length ? " Writing the next one..." : " Reading the conversation..."));
+    th.append(left);
+    const stop = el("button","copy","Stop"); stop.type = "button"; stop.onclick = () => ctl && ctl.abort();
+    th.append(stop); results.append(th);
+    for (let k = data.responses.length; k < 3; k++) results.append(el("div","skel"));
+  }
+  if ((data.avoid || data.tone) && !opts.streaming){
+    const t = el("div","card tips");
+    if (data.tone){ const p = el("p"); p.append(el("span","k","Say it like this"), document.createTextNode(noDash(data.tone))); t.append(p); }
+    if (data.avoid){ const p = el("p"); p.append(el("span","k","Don't say"), document.createTextNode(noDash(data.avoid))); t.append(p); }
+    results.append(t);
+  }
+  if (!opts.streaming && data.responses.length){
+    const a = el("div","actions");
+    const all = el("button","ghost","Copy all three"); all.type = "button";
+    all.onclick = () => copyText(data.responses.map((x,i) => `${i+1}. ${noDash(x.say)}`).join("\n\n"), all, "Copied all three");
+    a.append(all);
+    if (opts.again !== false && sample){
+      const ag = el("button","ghost","Give me 3 new angles"); ag.type = "button"; ag.onclick = () => go(true); a.append(ag);
+    }
+    results.append(a);
+  }
+}
+function answerCard(x, i){
+  const c = el("div","card ans");
+  const top = el("div","top");
+  const st = el("div","step s" + (i+1)); st.append(el("span","n", String(i+1)), document.createTextNode(MOVES.includes(x.move) ? x.move : MOVES[i]));
+  const cp = el("button","copy","Copy"); cp.type = "button"; cp.onclick = () => copyText(noDash(x.say), cp, "Copied");
+  top.append(st, cp);
+  c.append(top, el("p","say", noDash(x.say)));
+  if (x.why) c.append(el("p","why", noDash(x.why)));
+  return c;
+}
+async function copyText(t, btn, done){
+  const orig = btn.textContent;
+  try { await navigator.clipboard.writeText(t); }
+  catch {
+    const ta = el("textarea"); ta.value = t; ta.style.position = "fixed"; ta.style.opacity = "0"; document.body.append(ta); ta.select();
+    try { document.execCommand("copy"); } catch {} ta.remove();
+  }
+  btn.textContent = done; btn.classList.add("done");
+  setTimeout(() => { btn.textContent = orig; btn.classList.remove("done"); }, 1600);
+}
+function flash(msg){ const f = $("#flash"); f.textContent = msg; f.hidden = !msg; }
+
+/* ---------- Run ---------- */
+$("#form").addEventListener("submit", e => { e.preventDefault(); go(); });
+async function go(again = false){
+  flash("");
+  const text = $("#said").value.trim();
+  if (!again && !text && !images.length){ flash("Type what they said, or add a screenshot."); $("#said").focus(); return; }
+  await ready.catch(() => {});
+  const run = again && lastRun ? lastRun : { text, scen:scenario, imgs:images.slice() };
+  if (!sample || (!run.text && run.imgs.length && !imgOK)) return runLibrary(run.text);
+
+  if (ctl) ctl.abort();
+  ctl = new AbortController();
+  const myCtl = ctl;
+  $("#go").disabled = true;
+  render({ said:"", really:"", responses:[] }, { streaming:true, label:"Coaching" });
+  results.scrollIntoView({ behavior:"smooth", block:"start" });
+
+  const avoidLines = again && lastRun && lastRun.result ? lastRun.result.responses.map(r => r.say) : null;
+  const opts = { signal: myCtl.signal, onText: ({ text: raw }) => { const d = parseLines(raw); render(d, { streaming:true, label:"Coaching" }); } };
+  if (run.imgs.length) opts.images = run.imgs;
+  if (again) opts.cache = false;
+
+  try {
+    const { text: raw } = await sample(buildPrompt(run.text, run.scen, run.imgs.length, avoidLines), opts);
+    const d = parseLines(raw);
+    if (d.responses.length < 3){
+      const b = run.text ? (matchBank(run.text) ? fromBank(matchBank(run.text)) : genericFor(run.text)) : null;
+      if (b){ while (d.responses.length < 3) d.responses.push(b.responses[d.responses.length]); }
+      if (!d.responses.length){ results.textContent = ""; flash("That answer came back garbled. Tap Coach me to try again."); return; }
+    }
+    render(d, { tag: SCEN[run.scen] });
+    lastRun = { ...run, result:d };
+    saveHistory(run, d);
+  } catch (e) {
+    const code = e && e.code;
+    if (code === "cancelled"){ results.textContent = ""; return; }
+    if (["not_granted","sampling_disabled","not_declared","capability_disabled","capability_removed"].includes(code)){
+      sample = null; setMode(); return runLibrary(run.text);
+    }
+    results.textContent = "";
+    const msg = {
+      images_unavailable:"Screenshots aren't available here. Type what they said instead.",
+      image_rejected:"That image didn't work. Try a PNG or JPG screenshot.",
+      rate_limited:"Claude is busy or you've hit your usage limit. Give it a minute, then tap Coach me.",
+      session_expired:"You've been signed out of Claude. Sign back in, then tap Coach me.",
+      refused:"Claude passed on that one. Reword it and try again.",
+      prompt_too_large:"That's a lot of text. Paste just the last few messages."
+    }[code] || "The connection dropped. Tap Coach me to try again.";
+    if (code === "images_unavailable"){ imgOK = false; setMode(); }
+    flash(msg);
+  } finally {
+    if (ctl === myCtl) $("#go").disabled = false;
+  }
+}
+function runLibrary(text){
+  if (!text){ flash("Screenshots need the live coach. Type what they said instead."); return; }
+  const b = matchBank(text);
+  const d = b ? fromBank(b) : genericFor(text);
+  if (!b) d.said = text.length > 90 ? text.slice(0,90) + "..." : text;
+  render(d, { tag: b ? "From the RISE bank" : "Starter questions", again:false });
+  saveHistory({ text, scen:scenario, imgs:[] }, d);
+  results.scrollIntoView({ behavior:"smooth", block:"start" });
+}
+
+/* ---------- History (this device only) ---------- */
+const HKEY = "ro_hist_v1";
+function loadHist(){ try { return JSON.parse(localStorage.getItem(HKEY) || "[]"); } catch { return []; } }
+function saveHistory(run, d){
+  const h = loadHist();
+  h.unshift({ q: d.said || run.text || "Screenshot", s: run.scen, ts: Date.now(), img: run.imgs.length, d });
+  try { localStorage.setItem(HKEY, JSON.stringify(h.slice(0, 30))); } catch {}
+}
+function drawHist(){
+  const box = $("#hist"); box.textContent = "";
+  const h = loadHist();
+  if (!h.length){ box.append(el("p","empty","Nothing yet. Coach your first objection and it shows up here.")); return; }
+  h.forEach(item => {
+    const b = el("button","card hitem"); b.type = "button";
+    b.append(el("span","q", "“" + noDash(item.q) + "”"));
+    const when = new Date(item.ts).toLocaleString([], { month:"short", day:"numeric", hour:"numeric", minute:"2-digit" });
+    b.append(el("span","m", `${SCEN[item.s] || ""} · ${when}${item.img ? " · screenshot" : ""}`));
+    b.onclick = () => { show("coach"); render(item.d, { tag: SCEN[item.s], label:"From your history", again:false }); results.scrollIntoView({ behavior:"smooth" }); };
+    box.append(b);
+  });
+}
+
+/* ---------- Tabs ---------- */
+function show(v){
+  $("#view-coach").hidden = v !== "coach"; $("#view-history").hidden = v !== "history";
+  $("#view-coach").style.display = v === "coach" ? "flex" : "none";
+  $("#tab-coach").setAttribute("aria-selected", String(v === "coach"));
+  $("#tab-history").setAttribute("aria-selected", String(v === "history"));
+  if (v === "history") drawHist();
+  window.scrollTo({ top:0 });
+}
+$("#tab-coach").onclick = () => show("coach");
+$("#tab-history").onclick = () => show("history");
+
+/* ---------- Motes ---------- */
+const motes = $("#motes");
+for (let i = 0; i < 22; i++){
+  const m = el("i"); m.style.left = (Math.random()*100) + "%"; m.style.top = (60 + Math.random()*45) + "%";
+  m.style.animationDelay = (-Math.random()*14) + "s"; m.style.animationDuration = (10 + Math.random()*10) + "s";
+  motes.append(m);
+}
+
+/* ---------- Opening example ---------- */
+render(fromBank(BANK[0]), { tag:"Example", label:"Example: how an answer looks", again:false });
+})();
+</script>
+
+</body>
+</html>
